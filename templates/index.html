@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<!-- 分类导航 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="btn-group flex-wrap" role="group">
+            <a href="{{ url_for('index') }}" class="btn btn-{{ 'success' if not current_category else 'outline-success' }}">
+                全部商品
+            </a>
+            {% for key, name in categories.items() %}
+            <a href="{{ url_for('index', category=key) }}" 
+               class="btn btn-{{ 'success' if current_category == key else 'outline-success' }}">
+                {% if key == 'books' %}<i class="bi bi-book"></i>
+                {% elif key == 'electronics' %}<i class="bi bi-phone"></i>
+                {% elif key == 'life' %}<i class="bi bi-house"></i>
+                {% elif key == 'sports' %}<i class="bi bi-bicycle"></i>
+                {% endif %}
+                {{ name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- AI推荐区域 -->
+{% if recommendations %}
+<div class="recommend-section mb-4">
+    <h4><i class="bi bi-stars"></i> AI为您推荐</h4>
+    <p class="mb-3">根据您的浏览记录，为您精选以下商品</p>
+    <div class="row g-3">
+        {% for product in recommendations[:4] %}
+        <div class="col-md-3 col-6">
+            <div class="card h-100 bg-white bg-opacity-10 text-dark">
+                <img src="{{ url_for('static', filename='uploads/products/' + product.image) }}" 
+                     class="card-img-top" style="height: 120px; object-fit: cover;"
+                     onerror="this.src='https://via.placeholder.com/150x120?text=暂无图片'">
+                <div class="card-body p-2">
+                    <h6 class="card-title text-truncate mb-1">{{ product.title }}</h6>
+                    <p class="price-tag mb-0">¥{{ "%.2f"|format(product.price) }}</p>
+                </div>
+                <a href="{{ url_for('product_detail', product_id=product.id) }}" class="stretched-link"></a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- 搜索结果提示 -->
+{% if keyword %}
+<div class="alert alert-info">
+    搜索 "<strong>{{ keyword }}</strong>" 的结果，共找到 {{ products.total }} 件商品
+    <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-info ms-2">清除搜索</a>
+</div>
+{% endif %}
+
+<!-- 商品列表 -->
+<div class="row g-4">
+    {% if products.items %}
+        {% for product in products.items %}
+        <div class="col-lg-3 col-md-4 col-sm-6">
+            <div class="card card-product">
+                <div class="position-relative">
+                    <img src="{{ url_for('static', filename='uploads/products/' + product.image) }}" 
+                         class="card-img-top" alt="{{ product.title }}"
+                         onerror="this.src='https://via.placeholder.com/300x200?text=暂无图片'">
+                    <span class="category-badge badge bg-info">
+                        {{ categories.get(product.category, product.category) }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title text-truncate">{{ product.title }}</h5>
+                    <p class="card-text text-muted small text-truncate">{{ product.description[:50] }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="price-tag">¥{{ "%.2f"|format(product.price) }}</span>
+                            {% if product.original_price %}
+                            <span class="original-price ms-1">¥{{ "%.2f"|format(product.original_price) }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="text-muted small mt-2">
+                        <i class="bi bi-eye"></i> {{ product.view_count }} 次浏览
+                    </div>
+                </div>
+                <a href="{{ url_for('product_detail', product_id=product.id) }}" class="stretched-link"></a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-inbox display-1 text-muted"></i>
+            <p class="text-muted mt-3">暂无商品</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- 分页 -->
+{% if products.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if products.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('index', page=products.prev_num, category=current_category, keyword=keyword) }}">
+                上一页
+            </a>
+        </li>
+        {% endif %}
+        
+        {% for page in products.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page %}
+                <li class="page-item {{ 'active' if page == products.page else '' }}">
+                    <a class="page-link" href="{{ url_for('index', page=page, category=current_category, keyword=keyword) }}">
+                        {{ page }}
+                    </a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if products.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('index', page=products.next_num, category=current_category, keyword=keyword) }}">
+                下一页
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

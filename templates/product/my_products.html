@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}我的商品 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-box"></i> 我发布的商品</h3>
+    <a href="{{ url_for('publish_product') }}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> 发布新商品
+    </a>
+</div>
+
+{% if products %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>图片</th>
+                <th>商品信息</th>
+                <th>分类</th>
+                <th>价格</th>
+                <th>状态</th>
+                <th>浏览</th>
+                <th>发布时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td>
+                    <img src="{{ url_for('static', filename='uploads/products/' + product.image) }}" 
+                         width="60" height="60" style="object-fit: cover; border-radius: 4px;"
+                         onerror="this.src='https://via.placeholder.com/60'">
+                </td>
+                <td>
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}" class="text-decoration-none">
+                        <strong>{{ product.title }}</strong>
+                    </a>
+                    <br>
+                    <small class="text-muted">{{ product.description[:30] }}{% if product.description|length > 30 %}...{% endif %}</small>
+                </td>
+                <td>
+                    <span class="badge bg-info">{{ categories.get(product.category, product.category) }}</span>
+                </td>
+                <td>
+                    <span class="price-tag">¥{{ "%.2f"|format(product.price) }}</span>
+                </td>
+                <td>
+                    {% if product.status == 'pending' %}
+                    <span class="badge bg-warning">待审核</span>
+                    {% elif product.status == 'approved' %}
+                    <span class="badge bg-success">已上架</span>
+                    {% elif product.status == 'sold' %}
+                    <span class="badge bg-secondary">已售出</span>
+                    {% elif product.status == 'rejected' %}
+                    <span class="badge bg-danger">已拒绝</span>
+                    {% endif %}
+                </td>
+                <td>{{ product.view_count }}</td>
+                <td>{{ product.created_at.strftime('%m-%d %H:%M') }}</td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <a href="{{ url_for('edit_product', product_id=product.id) }}" class="btn btn-outline-primary" title="编辑">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form action="{{ url_for('delete_product', product_id=product.id) }}" method="POST" class="d-inline"
+                              onsubmit="return confirm('确定要删除这个商品吗？');">
+                            <button type="submit" class="btn btn-outline-danger" title="删除">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-inbox display-1 text-muted"></i>
+    <p class="text-muted mt-3">您还没有发布任何商品</p>
+    <a href="{{ url_for('publish_product') }}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> 立即发布
+    </a>
+</div>
+{% endif %}
+{% endblock %}

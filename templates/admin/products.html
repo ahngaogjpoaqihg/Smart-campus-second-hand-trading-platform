@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}商品管理 - 管理后台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-box"></i> 商品管理</h3>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 返回后台
+    </a>
+</div>
+
+<!-- 状态筛选 -->
+<div class="btn-group mb-4">
+    <a href="{{ url_for('admin_products') }}" class="btn btn-{{ 'primary' if not current_status else 'outline-primary' }}">
+        全部
+    </a>
+    <a href="{{ url_for('admin_products', status='pending') }}" 
+       class="btn btn-{{ 'warning' if current_status == 'pending' else 'outline-warning' }}">
+        待审核
+    </a>
+    <a href="{{ url_for('admin_products', status='approved') }}" 
+       class="btn btn-{{ 'success' if current_status == 'approved' else 'outline-success' }}">
+        已上架
+    </a>
+    <a href="{{ url_for('admin_products', status='sold') }}" 
+       class="btn btn-{{ 'secondary' if current_status == 'sold' else 'outline-secondary' }}">
+        已售出
+    </a>
+    <a href="{{ url_for('admin_products', status='rejected') }}" 
+       class="btn btn-{{ 'danger' if current_status == 'rejected' else 'outline-danger' }}">
+        已拒绝
+    </a>
+</div>
+
+{% if products.items %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>ID</th>
+                <th>图片</th>
+                <th>商品信息</th>
+                <th>分类</th>
+                <th>价格</th>
+                <th>状态</th>
+                <th>卖家</th>
+                <th>浏览</th>
+                <th>发布时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products.items %}
+            <tr>
+                <td>{{ product.id }}</td>
+                <td>
+                    <img src="{{ url_for('static', filename='uploads/products/' + product.image) }}" 
+                         width="50" height="50" style="object-fit: cover; border-radius: 4px;"
+                         onerror="this.src='https://via.placeholder.com/50'">
+                </td>
+                <td>
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}" 
+                       class="text-decoration-none" target="_blank">
+                        <strong>{{ product.title }}</strong>
+                    </a>
+                </td>
+                <td>
+                    <span class="badge bg-info">{{ categories.get(product.category, product.category) }}</span>
+                </td>
+                <td>
+                    <span class="price-tag">¥{{ "%.2f"|format(product.price) }}</span>
+                </td>
+                <td>
+                    {% if product.status == 'pending' %}
+                    <span class="badge bg-warning">待审核</span>
+                    {% elif product.status == 'approved' %}
+                    <span class="badge bg-success">已上架</span>
+                    {% elif product.status == 'sold' %}
+                    <span class="badge bg-secondary">已售出</span>
+                    {% elif product.status == 'rejected' %}
+                    <span class="badge bg-danger">已拒绝</span>
+                    {% endif %}
+                </td>
+                <td>{{ product.seller.username }}</td>
+                <td>{{ product.view_count }}</td>
+                <td>{{ product.created_at.strftime('%m-%d %H:%M') }}</td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        {% if product.status == 'pending' %}
+                        <form action="{{ url_for('approve_product', product_id=product.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-success" title="通过">
+                                <i class="bi bi-check"></i>
+                            </button>
+                        </form>
+                        <form action="{{ url_for('reject_product', product_id=product.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-danger" title="拒绝">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        </form>
+                        {% elif product.status == 'rejected' %}
+                        <form action="{{ url_for('approve_product', product_id=product.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-success" title="重新上架">
+                                <i class="bi bi-check"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                        <form action="{{ url_for('delete_product', product_id=product.id) }}" method="POST" class="d-inline"
+                              onsubmit="return confirm('确定要删除这个商品吗？');">
+                            <button type="submit" class="btn btn-outline-danger" title="删除">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 分页 -->
+{% if products.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if products.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('admin_products', page=products.prev_num, status=current_status) }}">上一页</a>
+        </li>
+        {% endif %}
+        
+        {% for page in products.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page %}
+                <li class="page-item {{ 'active' if page == products.page else '' }}">
+                    <a class="page-link" href="{{ url_for('admin_products', page=page, status=current_status) }}">{{ page }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if products.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('admin_products', page=products.next_num, status=current_status) }}">下一页</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-inbox display-1 text-muted"></i>
+    <p class="text-muted mt-3">暂无商品</p>
+</div>
+{% endif %}
+{% endblock %}

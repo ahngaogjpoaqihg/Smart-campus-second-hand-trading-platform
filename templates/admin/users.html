@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}用户管理 - 管理后台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="bi bi-people"></i> 用户管理</h3>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 返回后台
+    </a>
+</div>
+
+{% if users.items %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>ID</th>
+                <th>头像</th>
+                <th>用户名</th>
+                <th>邮箱</th>
+                <th>学号</th>
+                <th>角色</th>
+                <th>注册时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users.items %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>
+                    <img src="{{ url_for('static', filename='uploads/avatars/' + user.avatar) }}" 
+                         class="rounded-circle" width="40" height="40" style="object-fit: cover;"
+                         onerror="this.src='https://via.placeholder.com/40'">
+                </td>
+                <td>
+                    <strong>{{ user.username }}</strong>
+                    {% if user.id == current_user.id %}
+                    <span class="badge bg-info">我</span>
+                    {% endif %}
+                </td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.student_id or '-' }}</td>
+                <td>
+                    {% if user.is_admin %}
+                    <span class="badge bg-danger">管理员</span>
+                    {% else %}
+                    <span class="badge bg-secondary">普通用户</span>
+                    {% endif %}
+                </td>
+                <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>
+                    {% if user.id != current_user.id %}
+                    <form action="{{ url_for('toggle_admin', user_id=user.id) }}" method="POST" class="d-inline">
+                        {% if user.is_admin %}
+                        <button type="submit" class="btn btn-sm btn-outline-warning" 
+                                onclick="return confirm('确定要取消该用户的管理员权限吗？');">
+                            <i class="bi bi-person-dash"></i> 取消管理员
+                        </button>
+                        {% else %}
+                        <button type="submit" class="btn btn-sm btn-outline-success"
+                                onclick="return confirm('确定要设置该用户为管理员吗？');">
+                            <i class="bi bi-person-plus"></i> 设为管理员
+                        </button>
+                        {% endif %}
+                    </form>
+                    {% else %}
+                    <span class="text-muted">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 分页 -->
+{% if users.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if users.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('admin_users', page=users.prev_num) }}">上一页</a>
+        </li>
+        {% endif %}
+        
+        {% for page in users.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page %}
+                <li class="page-item {{ 'active' if page == users.page else '' }}">
+                    <a class="page-link" href="{{ url_for('admin_users', page=page) }}">{{ page }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if users.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('admin_users', page=users.next_num) }}">下一页</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-people display-1 text-muted"></i>
+    <p class="text-muted mt-3">暂无用户</p>
+</div>
+{% endif %}
+{% endblock %}

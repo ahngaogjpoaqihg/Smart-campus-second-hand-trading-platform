@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.title }} - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 商品图片 -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <img src="{{ url_for('static', filename='uploads/products/' + product.image) }}" 
+                 class="card-img-top" alt="{{ product.title }}" style="max-height: 500px; object-fit: contain;"
+                 onerror="this.src='https://via.placeholder.com/500x400?text=暂无图片'">
+        </div>
+    </div>
+    
+    <!-- 商品信息 -->
+    <div class="col-md-6">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('index', category=product.category) }}">{{ categories.get(product.category, product.category) }}</a></li>
+                <li class="breadcrumb-item active">商品详情</li>
+            </ol>
+        </nav>
+        
+        <h2>{{ product.title }}</h2>
+        
+        <div class="mb-3">
+            <span class="badge bg-info">{{ categories.get(product.category, product.category) }}</span>
+            {% if product.status == 'pending' %}
+            <span class="badge bg-warning">待审核</span>
+            {% elif product.status == 'sold' %}
+            <span class="badge bg-secondary">已售出</span>
+            {% elif product.status == 'rejected' %}
+            <span class="badge bg-danger">已拒绝</span>
+            {% endif %}
+        </div>
+        
+        <div class="mb-3">
+            <span class="price-tag fs-2">¥{{ "%.2f"|format(product.price) }}</span>
+            {% if product.original_price %}
+            <span class="original-price fs-5 ms-2">原价 ¥{{ "%.2f"|format(product.original_price) }}</span>
+            {% endif %}
+        </div>
+        
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">商品描述</h5>
+                <p class="card-text">{{ product.description }}</p>
+            </div>
+        </div>
+        
+        <div class="row text-muted small mb-3">
+            <div class="col-6">
+                <i class="bi bi-eye"></i> {{ product.view_count }} 次浏览
+            </div>
+            <div class="col-6">
+                <i class="bi bi-clock"></i> {{ product.created_at.strftime('%Y-%m-%d') }}
+            </div>
+        </div>
+        
+        <!-- 卖家信息 -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <img src="{{ url_for('static', filename='uploads/avatars/' + product.seller.avatar) }}" 
+                         class="rounded-circle me-3" width="50" height="50" style="object-fit: cover;"
+                         onerror="this.src='https://via.placeholder.com/50'">
+                    <div>
+                        <h6 class="mb-0">{{ product.seller.username }}</h6>
+                        <small class="text-muted">发布于 {{ product.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 操作按钮 -->
+        {% if current_user.is_authenticated %}
+            {% if product.status == 'approved' and product.seller_id != current_user.id %}
+                <div class="d-grid gap-2">
+                    <form action="{{ url_for('buy_product', product_id=product.id) }}" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-success btn-lg w-100">
+                            <i class="bi bi-bag-check"></i> 我要购买
+                        </button>
+                    </form>
+                    <a href="{{ url_for('send_message', receiver_id=product.seller_id, product_id=product.id) }}" 
+                       class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-chat-dots"></i> 联系卖家
+                    </a>
+                </div>
+            {% elif product.seller_id == current_user.id %}
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('edit_product', product_id=product.id) }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-pencil"></i> 编辑商品
+                    </a>
+                    <form action="{{ url_for('delete_product', product_id=product.id) }}" method="POST" 
+                          onsubmit="return confirm('确定要删除这个商品吗？');">
+                        <button type="submit" class="btn btn-outline-danger btn-lg w-100">
+                            <i class="bi bi-trash"></i> 删除商品
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">
+                <a href="{{ url_for('login') }}">登录</a> 后可购买或联系卖家
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 相似商品推荐 -->
+{% if similar_products %}
+<div class="mt-5">
+    <h4><i class="bi bi-stars"></i> 相似商品推荐</h4>
+    <div class="row g-4">
+        {% for item in similar_products %}
+        <div class="col-md-3 col-6">
+            <div class="card card-product">
+                <img src="{{ url_for('static', filename='uploads/products/' + item.image) }}" 
+                     class="card-img-top" alt="{{ item.title }}"
+                     onerror="this.src='https://via.placeholder.com/300x200?text=暂无图片'">
+                <div class="card-body">
+                    <h6 class="card-title text-truncate">{{ item.title }}</h6>
+                    <span class="price-tag">¥{{ "%.2f"|format(item.price) }}</span>
+                </div>
+                <a href="{{ url_for('product_detail', product_id=item.id) }}" class="stretched-link"></a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

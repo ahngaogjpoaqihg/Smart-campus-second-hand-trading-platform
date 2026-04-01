@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}个人信息 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-person-gear"></i> 个人信息管理</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('profile') }}" enctype="multipart/form-data">
+                    <!-- 头像 -->
+                    <div class="text-center mb-4">
+                        <img src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar) }}" 
+                             class="avatar-preview mb-2" id="avatarPreview"
+                             onerror="this.src='https://via.placeholder.com/100'">
+                        <div>
+                            <label for="avatar" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-camera"></i> 更换头像
+                            </label>
+                            <input type="file" class="d-none" id="avatar" name="avatar" accept="image/*">
+                        </div>
+                    </div>
+                    
+                    <!-- 用户名（只读） -->
+                    <div class="mb-3">
+                        <label class="form-label">用户名</label>
+                        <input type="text" class="form-control" value="{{ current_user.username }}" disabled>
+                        <small class="text-muted">用户名不可修改</small>
+                    </div>
+                    
+                    <!-- 邮箱 -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label">邮箱</label>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               value="{{ current_user.email }}" required>
+                    </div>
+                    
+                    <!-- 手机号 -->
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">手机号</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" 
+                               value="{{ current_user.phone or '' }}" placeholder="请输入手机号">
+                    </div>
+                    
+                    <!-- 学号 -->
+                    <div class="mb-4">
+                        <label for="student_id" class="form-label">学号</label>
+                        <input type="text" class="form-control" id="student_id" name="student_id" 
+                               value="{{ current_user.student_id or '' }}" placeholder="请输入学号">
+                    </div>
+                    
+                    <!-- 注册时间（只读） -->
+                    <div class="mb-4">
+                        <label class="form-label">注册时间</label>
+                        <input type="text" class="form-control" 
+                               value="{{ current_user.created_at.strftime('%Y-%m-%d %H:%M') }}" disabled>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-check-circle"></i> 保存修改
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 头像预览
+document.getElementById('avatar').addEventListener('change', function(e) {
+    if (e.target.files && e.target.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('avatarPreview').src = e.target.result;
+        }
+        reader.readAsDataURL(e.target.files[0]);
+    }
+});
+</script>
+{% endblock %}

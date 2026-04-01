@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}发送私信 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-chat-dots"></i> 发送私信</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-4">
+                    <img src="{{ url_for('static', filename='uploads/avatars/' + receiver.avatar) }}" 
+                         class="rounded-circle me-3" width="50" height="50" style="object-fit: cover;"
+                         onerror="this.src='https://via.placeholder.com/50'">
+                    <div>
+                        <h6 class="mb-0">发送给：{{ receiver.username }}</h6>
+                    </div>
+                </div>
+                
+                {% if product %}
+                <div class="alert alert-info">
+                    <small>关于商品：<a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.title }}</a></small>
+                </div>
+                {% endif %}
+                
+                <form method="POST" action="{{ url_for('send_message', receiver_id=receiver.id, product_id=product.id if product else None) }}">
+                    <div class="mb-3">
+                        <label for="content" class="form-label">消息内容</label>
+                        <textarea class="form-control" id="content" name="content" rows="4" 
+                                  required placeholder="请输入您想说的话..."></textarea>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-send"></i> 发送消息
+                        </button>
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

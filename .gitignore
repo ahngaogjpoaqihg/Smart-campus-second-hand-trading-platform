@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+
+# Database
+*.db
+
+# Uploaded files
+static/uploads/avatars/*
+static/uploads/products/*
+!static/uploads/avatars/.gitkeep
+!static/uploads/products/.gitkeep
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+nohup.out
+
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
